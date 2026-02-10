@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 
 // 18 images
-const images = [
+const imagesList = [
   "/game-photos/1.avif",
   "/game-photos/2.avif",
   "/game-photos/3.avif",
@@ -27,7 +27,7 @@ const images = [
 ];
 
 // Create 18 pairs of images (36 images in total)
-const imagePairs = images.flatMap((image) => [image, image]);
+const imagePairs = imagesList.flatMap((image) => [image, image]);
 
 const shuffleArray = (array: string[]) => {
   for (let i = array.length - 1; i > 0; i--) {
@@ -57,10 +57,22 @@ export default function PhotoPairGame({
   const [selected, setSelected] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [incorrect, setIncorrect] = useState<number[]>([]);
-  const [images] = useState(() => shuffleArray([...imagePairs]));
+  
+  // FIX 1: Initialize as empty to prevent server/client mismatch
+  const [images, setImages] = useState<string[]>([]);
+
+  // FIX 2: Shuffle only after the component mounts on the client
+  useEffect(() => {
+    setImages(shuffleArray([...imagePairs]));
+  }, []);
 
   const handleClick = async (index: number) => {
-    if (selected.length === 2 || matched.includes(index) || selected.includes(index)) return;
+    if (
+      selected.length === 2 ||
+      matched.includes(index) ||
+      selected.includes(index)
+    )
+      return;
 
     if (selected.length === 1) {
       const firstIndex = selected[0];
@@ -83,10 +95,16 @@ export default function PhotoPairGame({
 
   // Check if game is won
   useEffect(() => {
-    if (matched.length === imagePairs.length) {
+    // Only check for win if images are loaded
+    if (images.length > 0 && matched.length === imagePairs.length) {
       handleShowProposal();
     }
-  }, [matched, handleShowProposal]);
+  }, [matched, handleShowProposal, images.length]);
+
+  // FIX 3: Do not render until images are shuffled (prevents Hydration Error)
+  if (images.length === 0) {
+    return null; 
+  }
 
   return (
     <div className="grid grid-cols-9 gap-1 lg:gap-2 max-w-[95vw] mx-auto place-items-center">
@@ -160,7 +178,7 @@ export default function PhotoPairGame({
           </motion.div>
         ) : (
           <div key={i} className="w-[11vh] h-[11vh] lg:w-20 lg:h-20" />
-        ),
+        )
       )}
     </div>
   );

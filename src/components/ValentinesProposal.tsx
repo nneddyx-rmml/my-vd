@@ -91,7 +91,7 @@ export default function ValentinesProposal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            Congratulations! You have completed the game.
+            Congratulations Babyyyy! You have completed the game.
           </motion.h2>
         )}
         {step === 1 && (
@@ -175,8 +175,7 @@ export default function ValentinesProposal() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            Thank you for accepting, I love you! 💕
-            <p className="text-sm mt-4">For more information, write me!!! 💌</p>
+            YAY YAYYY My Dinomm saidd YESSS!!, I love you! 💕
             <Image
               src="/hamster_jumping.gif"
               alt="Hamster Feliz"
